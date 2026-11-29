@@ -24,7 +24,6 @@ namespace UniversalDownloaderPlatform.MegaDownloader
         public string ContactInformation => "https://github.com/AlexCSDev/UniversalDownloaderPlatform";
 
         private readonly ILogger _logger = LogManager.GetCurrentClassLogger();
-        private bool _overwriteFiles;
 
         private readonly static Regex _newFormatRegex;
         private readonly static Regex _oldFormatRegex;
@@ -58,7 +57,7 @@ namespace UniversalDownloaderPlatform.MegaDownloader
             {
                 _megaDownloader = new MegaDownloader(_megaCredentials);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 LogManager.GetCurrentClassLogger().Fatal("!!!![MEGA]: Unable to initialize mega downloader, check email and password! No mega files will be downloaded in this session. !!!!");
             }
@@ -95,7 +94,7 @@ WebRequest.DefaultWebProxy.Credentials = New NetworkCredentails("Username", "Pas
             {
                 await _megaDownloader.DownloadUrlAsync(crawledUrl, _settings.DownloadDirectory, _settings.FileExistsAction);
             }
-            catch (DownloadException ex)
+            catch (DownloadException)
             {
                 throw;
             }
