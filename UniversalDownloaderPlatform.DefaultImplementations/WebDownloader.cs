@@ -276,7 +276,7 @@ namespace UniversalDownloaderPlatform.DefaultImplementations
                     $"Encountered connection error while trying to access {url}, retrying in {retry * _retryMultiplier} seconds ({_maxRetries - retry} retries left)... The error is: {ex}");
                 await DownloadFileInternal(url, path, refererUrl, retry);
             }
-            catch (DownloadException ex)
+            catch (DownloadException)
             {
                 throw;
             }
@@ -327,7 +327,7 @@ namespace UniversalDownloaderPlatform.DefaultImplementations
                         }
                         catch (UriFormatException ex)
                         {
-                            _logger.Error($"Invalid referer url: {refererUrl}");
+                            _logger.Error(ex, $"Invalid referer url: {refererUrl}. Error: {ex}");
                         }
                     }
 
@@ -397,7 +397,7 @@ namespace UniversalDownloaderPlatform.DefaultImplementations
                     $"Encountered connection error while trying to access {url}, retrying in {retry * _retryMultiplier} seconds ({_maxRetries - retry} retries left)... The error is: {ex}");
                 return await DownloadStringInternal(url, refererUrl, retry);
             }
-            catch (DownloadException ex)
+            catch (DownloadException)
             {
                 throw;
             }

@@ -23,7 +23,6 @@ namespace UniversalDownloaderPlatform.PuppeteerEngine
     /// </summary>
     public class PuppeteerCaptchaSolver : ICaptchaSolver
     {
-        private readonly string _proxyServerAddress;
         private readonly Logger _logger = LogManager.GetCurrentClassLogger();
         private IPuppeteerEngine _puppeteerEngine;
         private IPuppeteerSettings _settings;
@@ -50,7 +49,7 @@ namespace UniversalDownloaderPlatform.PuppeteerEngine
             await _puppeteerEngine.CloseBrowser();
             await Task.Delay(1000); //safety first
 
-            _puppeteerEngine = new PuppeteerEngine(headless, _proxyServerAddress);
+            _puppeteerEngine = new PuppeteerEngine(headless, _settings.ProxyServerAddress);
             return await _puppeteerEngine.GetBrowser();
         }
         

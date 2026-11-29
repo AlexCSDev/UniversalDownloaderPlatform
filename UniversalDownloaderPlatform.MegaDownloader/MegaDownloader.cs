@@ -112,7 +112,7 @@ namespace UniversalDownloaderPlatform.MegaDownloader
                 IEnumerable<INode> nodes = await _client.GetNodesFromLinkAsync(uri);
                 return true;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return false;
             }
