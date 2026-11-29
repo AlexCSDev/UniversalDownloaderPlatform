@@ -13,15 +13,20 @@ namespace UniversalDownloaderPlatform.Common.Helpers
     {
         /// <summary>
         /// Resolves an already existing file path for the requested output path.
-        /// Returns the exact path when it exists, otherwise looks for a file with the same basename and a different extension in the same directory.
+        /// Returns the exact path when it exists. When <paramref name="fileExistsAction"/> is <see cref="FileExistsAction.KeepExisting"/>,
+        /// also looks for a file with the same basename and a different extension in the same directory (e.g. a file converted after download).
         /// Returns null when no matching file exists.
         /// </summary>
         /// <param name="path">Requested output path</param>
+        /// <param name="fileExistsAction">Configured file exists action; converted equivalents are only looked up for KeepExisting</param>
         /// <returns>Existing file path or null when not found</returns>
-        public static string ResolveExistingFilePath(string path)
+        public static string ResolveExistingFilePath(string path, FileExistsAction fileExistsAction)
         {
             if (File.Exists(path))
                 return path;
+
+            if (fileExistsAction != FileExistsAction.KeepExisting)
+                return null;
 
             try
             {
@@ -60,8 +65,8 @@ namespace UniversalDownloaderPlatform.Common.Helpers
         /// <summary>
         /// Performs all required actions based on the FileExistsAction value. Should be called before downloading the file when the file already exists on the disk.
         /// When <paramref name="existingPath"/> is a same-basename converted equivalent of <paramref name="requestedPath"/>
-        /// (different extension), the download is skipped unless <paramref name="fileExistsAction"/> is <see cref="FileExistsAction.AlwaysReplace"/>,
-        /// because remote size/hash comparison is not meaningful across formats.
+        /// (different extension), the download is skipped only when <paramref name="fileExistsAction"/> is <see cref="FileExistsAction.KeepExisting"/>;
+        /// for every other action the download continues as if no file existed.
         /// </summary>
         /// <param name="existingPath">The path to the file already existing on the disk</param>
         /// <param name="requestedPath">The originally requested output path</param>
@@ -80,7 +85,7 @@ namespace UniversalDownloaderPlatform.Common.Helpers
             bool isConvertedEquivalent = !string.Equals(existingPath, requestedPath, StringComparison.OrdinalIgnoreCase);
             if (isConvertedEquivalent)
             {
-                if (fileExistsAction == FileExistsAction.AlwaysReplace)
+                if (fileExistsAction != FileExistsAction.KeepExisting)
                     return true;
 
                 loggingFunction(LogMessageLevel.Warning, $"Converted file {existingPath} already exists for requested path {requestedPath}, download will be skipped.", null);

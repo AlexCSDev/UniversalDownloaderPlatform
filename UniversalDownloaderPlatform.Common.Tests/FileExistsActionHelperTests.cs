@@ -21,7 +21,7 @@ namespace UniversalDownloaderPlatform.Common.Tests
             string requestedPath = Path.Combine(_temporaryDirectoryPath, "media_123.png");
             File.WriteAllText(requestedPath, "test");
 
-            string existingPath = FileExistsActionHelper.ResolveExistingFilePath(requestedPath);
+            string existingPath = FileExistsActionHelper.ResolveExistingFilePath(requestedPath, FileExistsAction.KeepExisting);
 
             Assert.Equal(requestedPath, existingPath);
         }
@@ -33,7 +33,7 @@ namespace UniversalDownloaderPlatform.Common.Tests
             string existingPath = Path.Combine(_temporaryDirectoryPath, "media_123.mp3");
             File.WriteAllText(existingPath, "test");
 
-            string resolvedPath = FileExistsActionHelper.ResolveExistingFilePath(requestedPath);
+            string resolvedPath = FileExistsActionHelper.ResolveExistingFilePath(requestedPath, FileExistsAction.KeepExisting);
 
             Assert.Equal(existingPath, resolvedPath);
         }
@@ -45,7 +45,7 @@ namespace UniversalDownloaderPlatform.Common.Tests
             string partialMatchPath = Path.Combine(_temporaryDirectoryPath, "media_123_extra.mp3");
             File.WriteAllText(partialMatchPath, "test");
 
-            string existingPath = FileExistsActionHelper.ResolveExistingFilePath(requestedPath);
+            string existingPath = FileExistsActionHelper.ResolveExistingFilePath(requestedPath, FileExistsAction.KeepExisting);
 
             Assert.Null(existingPath);
         }
@@ -55,7 +55,7 @@ namespace UniversalDownloaderPlatform.Common.Tests
         {
             string requestedPath = Path.Combine(_temporaryDirectoryPath, "missing", "media_123.png");
 
-            string existingPath = FileExistsActionHelper.ResolveExistingFilePath(requestedPath);
+            string existingPath = FileExistsActionHelper.ResolveExistingFilePath(requestedPath, FileExistsAction.KeepExisting);
 
             Assert.Null(existingPath);
         }
@@ -63,9 +63,35 @@ namespace UniversalDownloaderPlatform.Common.Tests
         [Theory]
         [InlineData(FileExistsAction.BackupIfDifferent)]
         [InlineData(FileExistsAction.ReplaceIfDifferent)]
-        [InlineData(FileExistsAction.KeepExisting)]
-        public void DoFileExistsActionBeforeDownload_SkipsConvertedEquivalent_WhenNotAlwaysReplace(FileExistsAction fileExistsAction)
+        [InlineData(FileExistsAction.AlwaysReplace)]
+        public void ResolveExistingFilePath_IgnoresSameBasenameFile_WhenNotKeepExisting(FileExistsAction fileExistsAction)
         {
+            string requestedPath = Path.Combine(_temporaryDirectoryPath, "media_123.png");
+            File.WriteAllText(Path.Combine(_temporaryDirectoryPath, "media_123.mp3"), "test");
+
+            string resolvedPath = FileExistsActionHelper.ResolveExistingFilePath(requestedPath, fileExistsAction);
+
+            Assert.Null(resolvedPath);
+        }
+
+        [Theory]
+        [InlineData(FileExistsAction.BackupIfDifferent)]
+        [InlineData(FileExistsAction.ReplaceIfDifferent)]
+        [InlineData(FileExistsAction.AlwaysReplace)]
+        public void ResolveExistingFilePath_ReturnsRequestedPath_WhenExactFileExistsAndNotKeepExisting(FileExistsAction fileExistsAction)
+        {
+            string requestedPath = Path.Combine(_temporaryDirectoryPath, "media_123.png");
+            File.WriteAllText(requestedPath, "test");
+
+            string resolvedPath = FileExistsActionHelper.ResolveExistingFilePath(requestedPath, fileExistsAction);
+
+            Assert.Equal(requestedPath, resolvedPath);
+        }
+
+        [Fact]
+        public void DoFileExistsActionBeforeDownload_SkipsConvertedEquivalent_WhenKeepExisting()
+        {
+            FileExistsAction fileExistsAction = FileExistsAction.KeepExisting;
             string requestedPath = Path.Combine(_temporaryDirectoryPath, "media_123.png");
             string existingPath = Path.Combine(_temporaryDirectoryPath, "media_123.mp3");
             File.WriteAllText(existingPath, "converted-content");
@@ -81,8 +107,11 @@ namespace UniversalDownloaderPlatform.Common.Tests
             Assert.False(shouldContinue);
         }
 
-        [Fact]
-        public void DoFileExistsActionBeforeDownload_ContinuesConvertedEquivalent_WhenAlwaysReplace()
+        [Theory]
+        [InlineData(FileExistsAction.BackupIfDifferent)]
+        [InlineData(FileExistsAction.ReplaceIfDifferent)]
+        [InlineData(FileExistsAction.AlwaysReplace)]
+        public void DoFileExistsActionBeforeDownload_ContinuesConvertedEquivalent_WhenNotKeepExisting(FileExistsAction fileExistsAction)
         {
             string requestedPath = Path.Combine(_temporaryDirectoryPath, "media_123.png");
             string existingPath = Path.Combine(_temporaryDirectoryPath, "media_123.mp3");
@@ -93,7 +122,7 @@ namespace UniversalDownloaderPlatform.Common.Tests
                 requestedPath,
                 remoteFileSize: 9999,
                 isCheckRemoteFileSize: true,
-                FileExistsAction.AlwaysReplace,
+                fileExistsAction,
                 (_, _, _) => { });
 
             Assert.True(shouldContinue);
@@ -170,7 +199,7 @@ namespace UniversalDownloaderPlatform.Common.Tests
             string mixedRequestedPath = Path.Combine(_temporaryDirectoryPath, "Media_123.png");
             File.WriteAllText(lowerExistingPath, "test");
 
-            string resolvedPath = FileExistsActionHelper.ResolveExistingFilePath(mixedRequestedPath);
+            string resolvedPath = FileExistsActionHelper.ResolveExistingFilePath(mixedRequestedPath, FileExistsAction.KeepExisting);
 
             // On case-insensitive filesystems the candidate is found and basename compare must ignore case.
             // On case-sensitive filesystems only an exact casing match is expected from the filesystem listing.
@@ -191,7 +220,7 @@ namespace UniversalDownloaderPlatform.Common.Tests
             File.WriteAllText(unrelatedMatchPath, "unrelated");
             File.WriteAllText(exactConvertedPath, "converted");
 
-            string resolvedPath = FileExistsActionHelper.ResolveExistingFilePath(requestedPath);
+            string resolvedPath = FileExistsActionHelper.ResolveExistingFilePath(requestedPath, FileExistsAction.KeepExisting);
 
             Assert.Equal(exactConvertedPath, resolvedPath);
         }
@@ -203,7 +232,7 @@ namespace UniversalDownloaderPlatform.Common.Tests
             string unrelatedMatchPath = Path.Combine(_temporaryDirectoryPath, "mediaA123.mp3");
             File.WriteAllText(unrelatedMatchPath, "unrelated");
 
-            string resolvedPath = FileExistsActionHelper.ResolveExistingFilePath(requestedPath);
+            string resolvedPath = FileExistsActionHelper.ResolveExistingFilePath(requestedPath, FileExistsAction.KeepExisting);
 
             Assert.Null(resolvedPath);
         }

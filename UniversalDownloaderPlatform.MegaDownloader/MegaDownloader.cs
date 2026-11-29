@@ -209,7 +209,7 @@ namespace UniversalDownloaderPlatform.MegaDownloader
 
             long remoteFileSize = nodeInfo.Size;
 
-            string existingPath = FileExistsActionHelper.ResolveExistingFilePath(path);
+            string existingPath = FileExistsActionHelper.ResolveExistingFilePath(path, fileExistsAction);
             if (existingPath != null)
             {
                 if (!FileExistsActionHelper.DoFileExistsActionBeforeDownload(existingPath, path, remoteFileSize, _isCheckRemoteFileSize, fileExistsAction, LoggingFunction))

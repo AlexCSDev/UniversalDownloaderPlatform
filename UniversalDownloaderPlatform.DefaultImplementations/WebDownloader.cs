@@ -131,7 +131,7 @@ namespace UniversalDownloaderPlatform.DefaultImplementations
                 _logger.Error(ex, $"Unable to retrieve remote file size, size check will be skipped: {ex}");
             }
 
-            string existingPath = FileExistsActionHelper.ResolveExistingFilePath(path);
+            string existingPath = FileExistsActionHelper.ResolveExistingFilePath(path, _fileExistsAction);
             if (existingPath != null)
             {
                 if (!FileExistsActionHelper.DoFileExistsActionBeforeDownload(existingPath, path, remoteFileSize, _isCheckRemoteFileSize, _fileExistsAction, LoggingFunction))

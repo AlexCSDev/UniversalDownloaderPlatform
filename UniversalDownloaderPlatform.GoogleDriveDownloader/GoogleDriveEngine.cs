@@ -133,7 +133,7 @@ namespace UniversalDownloaderPlatform.GoogleDriveDownloader
                     isGoogleDocument = true;
                 }
 
-                string existingPath = FileExistsActionHelper.ResolveExistingFilePath(path);
+                string existingPath = FileExistsActionHelper.ResolveExistingFilePath(path, fileExistsAction);
                 if (existingPath != null)
                 {
                     if (!FileExistsActionHelper.DoFileExistsActionBeforeDownload(existingPath, path, remoteFileSize ?? 0, isCheckRemoteFileSize, fileExistsAction, LoggingFunction))
