@@ -70,7 +70,7 @@ namespace UniversalDownloaderPlatform.Common.Helpers
         /// </summary>
         /// <param name="existingPath">The path to the file already existing on the disk</param>
         /// <param name="requestedPath">The originally requested output path</param>
-        /// <param name="remoteFileSize">The size of the remote file. Values less than or equal to 0 are treated as unavailable/unknown.</param>
+        /// <param name="remoteFileSize">The size of the remote file (supply -1 if not available)</param>
         /// <param name="isCheckRemoteFileSize">Should the remote file size check be performed at all</param>
         /// <param name="fileExistsAction">Action to perform</param>
         /// <param name="loggingFunction">Logging function</param>
@@ -115,10 +115,11 @@ namespace UniversalDownloaderPlatform.Common.Helpers
                         catch (Exception ex)
                         {
                             loggingFunction(LogMessageLevel.Error, $"Error during file comparison: {ex}", ex);
-                            // Leave isFilesIdentical false so ReplaceIfDifferent/BackupIfDifferent can fall back to after-download hash comparison.
+                            isFilesIdentical = true; //we assume that local file is identical if we can't check remote file size
                         }
                     }
-                    // remoteFileSize <= 0 means unavailable/unknown; do not assume identity so after-download hash comparison can decide.
+                    else
+                        isFilesIdentical = true; //assume that 0kb files and failed checks are always identical
                 }
 
                 if (isFilesIdentical || fileExistsAction == FileExistsAction.KeepExisting)

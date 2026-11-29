@@ -157,7 +157,7 @@ namespace UniversalDownloaderPlatform.Common.Tests
         [Theory]
         [InlineData(FileExistsAction.BackupIfDifferent)]
         [InlineData(FileExistsAction.ReplaceIfDifferent)]
-        public void DoFileExistsActionBeforeDownload_Continues_WhenRemoteSizeUnknown(FileExistsAction fileExistsAction)
+        public void DoFileExistsActionBeforeDownload_Skips_WhenRemoteSizeUnknown(FileExistsAction fileExistsAction)
         {
             string requestedPath = Path.Combine(_temporaryDirectoryPath, "media_123.png");
             File.WriteAllText(requestedPath, "12345");
@@ -170,7 +170,7 @@ namespace UniversalDownloaderPlatform.Common.Tests
                 fileExistsAction,
                 (_, _, _) => { });
 
-            Assert.True(shouldContinue);
+            Assert.False(shouldContinue);
         }
 
         [Fact]
